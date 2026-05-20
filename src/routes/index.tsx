@@ -277,15 +277,19 @@ function Index() {
             Yoga para todos os níveis, na palma da sua mão
             <br />
           </p>
-          <div
-            className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up"
-            style={{ animationDelay: "0.3s" }}
-          >
-            <CTAButton href="#planos">Praticar Agora</CTAButton>
-          </div>
-          <p className="mt-10 text-xs tracking-[0.2em] uppercase text-muted-foreground">
+           {/* <p className="mt-10 text-xs tracking-[0.2em] uppercase text-muted-foreground">
             Acesso imediato · Cancele quando quiser
-          </p>
+          </p> */}
+          <div
+            className="mt-8 flex flex-col items-center justify-center gap-2 animate-fade-up"
+            style={{ animationDelay: "0.3s" }}
+            aria-hidden
+          >
+            <span className="text-[11px] tracking-[0.25em] uppercase text-primary/70">
+              Saiba mais como praticar comigo
+            </span>
+            <span className="text-2xl text-primary/70 motion-safe:animate-bounce">↓</span>
+          </div>
         </div>
       </header>
 
@@ -338,9 +342,9 @@ function Index() {
               </div>
             </div>
 
-            <div className="mt-10 flex justify-center">
+            {/* <div className="mt-10 flex justify-center">
               <CTAButton href="#planos">Acessar a plataforma</CTAButton>
-            </div>
+            </div> */}
 
             {/* floating decoration */}
             <div className="absolute -top-8 -left-8 w-24 h-24 rounded-full bg-accent/20 blur-2xl -z-10" />
@@ -439,7 +443,7 @@ function Index() {
             <ul className="mt-8 space-y-4 text-foreground/80">
               {[
                 // "Caminho passo-a-passo para o handstand",
-                "Inversões — sirsasana, pincha, sarvangasana",
+                "Inversões — sirsasana, sarvangasana",
                 "Backbends profundos e mobilidade de quadril",
                 "Drills de força e ativação de core",
               ].map((item, i) => (
