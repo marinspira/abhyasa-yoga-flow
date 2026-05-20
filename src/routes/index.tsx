@@ -271,7 +271,7 @@ function Index() {
             Abhyāsa <span className="italic text-accent">Club</span>
           </h1>
           <p
-            className="mt-10 text-lg md:text-xl text-foreground/80 max-w-xl mx-auto leading-relaxed font-light animate-fade-up hidden md:block"
+            className="mt-8 text-base md:text-xl text-foreground/80 max-w-xl mx-auto leading-relaxed font-light animate-fade-up"
             style={{ animationDelay: "0.2s" }}
           >
             Yoga para todos os níveis, na palma da sua mão
