@@ -274,13 +274,14 @@ function Index() {
             className="mt-8 text-base md:text-xl text-foreground/80 max-w-xl mx-auto leading-relaxed font-light animate-fade-up"
             style={{ animationDelay: "0.2s" }}
           >
-            Yoga para todos os níveis, na palma da sua mão
+            Yoga para todos os níveis,
+            <br className="md:hidden" /> na palma da sua mão
             <br />
           </p>
            {/* <p className="mt-10 text-xs tracking-[0.2em] uppercase text-muted-foreground">
             Acesso imediato · Cancele quando quiser
           </p> */}
-          <div
+          {/* <div
             className="mt-8 flex flex-col items-center justify-center gap-2 animate-fade-up"
             style={{ animationDelay: "0.3s" }}
             aria-hidden
@@ -289,7 +290,7 @@ function Index() {
               Saiba mais como praticar comigo
             </span>
             <span className="text-2xl text-primary/70 motion-safe:animate-bounce">↓</span>
-          </div>
+          </div> */}
         </div>
       </header>
 
