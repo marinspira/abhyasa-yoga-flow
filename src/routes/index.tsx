@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import heroDesktopImg from "@/assets/abhyasa/hero-desktop.png";
 import heroMobileBgImg from "@/assets/abhyasa/hero-mobile-background.png";
 import platformDesktopPreviewImg from "@/assets/abhyasa/platform-desktop-preview.png";
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/accordion";
 import {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
@@ -208,6 +210,82 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return <p className="text-xs tracking-[0.32em] uppercase text-accent mb-6">{children}</p>;
 }
 
+function FeedbackCarousel({ images }: { images: string[] }) {
+  const [api, setApi] = useState<CarouselApi | undefined>();
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [snapCount, setSnapCount] = useState(0);
+
+  useEffect(() => {
+    if (!api) return;
+    const update = () => {
+      setSelectedIndex(api.selectedScrollSnap());
+      setSnapCount(api.scrollSnapList().length);
+    };
+    update();
+    api.on("select", update);
+    api.on("reInit", update);
+    return () => {
+      api.off("select", update);
+      api.off("reInit", update);
+    };
+  }, [api]);
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <Carousel
+        setApi={setApi}
+        opts={{ align: "start", loop: false, slidesToScroll: 1 }}
+        className="px-12 md:px-16"
+      >
+        <CarouselContent>
+          {images.map((img, i) => (
+            <CarouselItem
+              key={img}
+              className="basis-[88%] sm:basis-[58%] md:basis-1/2 lg:basis-1/3"
+            >
+              <div className="overflow-hidden rounded-xl bg-card shadow-soft hover:shadow-elegant transition-all hover:-translate-y-1">
+                <div className="aspect-[4/5] w-full bg-transparent p-2">
+                  <img
+                    src={img}
+                    alt={`Depoimento ${i + 1}`}
+                    loading="lazy"
+                    className="h-full w-full rounded-lg object-contain"
+                  />
+                </div>
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="left-0 h-12 w-12 border-2 border-primary/40 bg-background text-primary shadow-soft hover:bg-primary hover:text-primary-foreground disabled:opacity-30 [&_svg]:!h-5 [&_svg]:!w-5" />
+        <CarouselNext className="right-0 h-12 w-12 border-2 border-primary/40 bg-background text-primary shadow-soft hover:bg-primary hover:text-primary-foreground disabled:opacity-30 [&_svg]:!h-5 [&_svg]:!w-5" />
+      </Carousel>
+
+      {snapCount > 1 && (
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <div className="flex items-center gap-2">
+            {Array.from({ length: snapCount }).map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Ir para o depoimento ${i + 1}`}
+                onClick={() => api?.scrollTo(i)}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  i === selectedIndex
+                    ? "w-6 bg-primary"
+                    : "w-2.5 bg-primary/25 hover:bg-primary/50"
+                }`}
+              />
+            ))}
+          </div>
+          <p className="text-xs tracking-[0.18em] uppercase text-muted-foreground">
+            Deslize para ver mais →
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Index() {
   return (
     <div className="bg-background text-foreground overflow-x-hidden">
@@ -268,31 +346,110 @@ function Index() {
             className="font-serif text-6xl md:text-8xl lg:text-9xl text-primary leading-[0.95] text-balance animate-fade-up"
             style={{ animationDelay: "0.1s" }}
           >
-            Abhyāsa <span className="italic text-accent">Club</span>
+            Volte pra <span className="italic text-accent">você.</span>
           </h1>
           <p
-            className="mt-8 text-base md:text-xl text-foreground/80 max-w-xl mx-auto leading-relaxed font-light animate-fade-up"
+            className="mt-8 text-base md:text-xl text-foreground/80 max-w-2xl mx-auto leading-relaxed font-light animate-fade-up"
             style={{ animationDelay: "0.2s" }}
           >
-            Yoga para todos os níveis,
-            <br className="md:hidden" /> na palma da sua mão
-            <br />
+            Yoga que regula o sistema nervoso, fortalece o corpo e te devolve presença — no seu
+            ritmo, onde você estiver.
           </p>
-           {/* <p className="mt-10 text-xs tracking-[0.2em] uppercase text-muted-foreground">
-            Acesso imediato · Cancele quando quiser
-          </p> */}
-          {/* <div
-            className="mt-8 flex flex-col items-center justify-center gap-2 animate-fade-up"
+
+          <div
+            className="mt-12 grid grid-cols-3 gap-4 md:gap-10 max-w-2xl mx-auto animate-fade-up"
             style={{ animationDelay: "0.3s" }}
-            aria-hidden
           >
-            <span className="text-[11px] tracking-[0.25em] uppercase text-primary/70">
-              Saiba mais como praticar comigo
-            </span>
-            <span className="text-2xl text-primary/70 motion-safe:animate-bounce">↓</span>
-          </div> */}
+            {[
+              { value: "+100", label: "Aulas gravadas" },
+              { value: "1× por semana", label: "Ao vivo no Zoom" },
+              { value: "3", label: "Níveis de prática" },
+            ].map((stat) => (
+              <div key={stat.label} className="flex flex-col items-center text-center">
+                <span className="font-serif text-2xl md:text-4xl text-primary leading-none">
+                  {stat.value}
+                </span>
+                <span className="mt-2 text-[10px] md:text-xs tracking-[0.2em] uppercase text-muted-foreground">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </header>
+
+      {/* AULAS AO VIVO — destaque */}
+      <section id="ao-vivo" className="py-20 md:py-32 px-6 bg-background">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Coluna esquerda — conteúdo */}
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-red-500/10 px-4 py-2 text-[11px] tracking-[0.22em] uppercase text-red-600 font-medium">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
+              </span>
+              Ao vivo · toda semana
+            </span>
+            <h2 className="mt-6 font-serif text-3xl md:text-5xl lg:text-6xl text-primary leading-[1.05] text-balance">
+              Pratique comigo <span className="italic text-accent">em tempo real.</span>
+            </h2>
+            <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
+              Toda semana, uma aula ao vivo no Zoom. Com correções em tempo real, presença, e a
+              energia de um grupo que também está voltando pra si.
+            </p>
+
+            {/* Lista de benefícios */}
+            <ul className="mt-8 space-y-3 text-foreground/80">
+              {[
+                "Correções e ajustes personalizados em tempo real",
+                "Gravação disponível se não puder comparecer",
+                "Temas diferentes a cada semana",
+                "Exclusivo para assinantes do Clube",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <span className="text-accent mt-1.5 text-lg leading-none">✦</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-10">
+              <CTAButton href="#planos">Garantir meu acesso</CTAButton>
+            </div>
+          </div>
+
+          {/* Coluna direita — card visual */}
+          <div className="relative">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-warm p-10 md:p-14 shadow-elegant border border-accent/20">
+              <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-accent/20 blur-3xl" />
+              <div className="absolute -bottom-16 -left-12 w-56 h-56 rounded-full bg-primary/10 blur-3xl" />
+
+              <div className="relative">
+                <span className="inline-flex items-center gap-2 rounded-full bg-background/70 backdrop-blur px-3 py-1.5 text-[10px] tracking-[0.22em] uppercase text-primary font-medium">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500" />
+                  </span>
+                  Zoom · ao vivo
+                </span>
+
+                <h3 className="mt-6 font-serif text-3xl md:text-4xl text-primary leading-tight text-balance">
+                  Uma aula por semana, ao vivo
+                </h3>
+                <p className="mt-5 text-base md:text-lg text-foreground/80 leading-relaxed">
+                  Não é só conteúdo gravado. É um encontro.
+                </p>
+
+                <div className="mt-10">
+                  <span className="inline-flex items-center rounded-full border border-accent/60 bg-background/70 backdrop-blur px-4 py-2 text-[11px] tracking-[0.22em] uppercase text-accent font-medium">
+                    Exclusivo para assinantes
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* MOCKUP DA PLATAFORMA */}
       <section id="plataforma" className="py-20 md:py-32 px-6 bg-secondary/40">
@@ -356,6 +513,57 @@ function Index() {
             Aulas gravadas + ao vivo semanais + comunidade no WhatsApp. Acesse pelo celular, tablet
             ou computador.
           </p>
+        </div>
+      </section>
+
+      {/* O QUE VOCÊ ENCONTRA */}
+      <section className="py-20 md:py-32 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-20">
+            <SectionLabel>Na plataforma</SectionLabel>
+            <h2 className="font-serif text-3xl md:text-6xl text-primary text-balance">
+              Um espaço para cultivar presença.
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              {
+                t: "Yoga para todos os níveis",
+                d: "Aulas gravadas para você fazer no seu tempo, onde estiver.",
+              },
+              {
+                t: "Meditações guiadas",
+                d: "Para os momentos de ansiedade, foco perdido ou quando você só precisa respirar.",
+              },
+              {
+                t: "Yoga Nidra",
+                d: "Relaxamento profundo que acalma o sistema nervoso — mesmo nos dias mais pesados.",
+              },
+              {
+                t: "Flows variados",
+                d: "Práticas temáticas para cada fase da sua rotina ou do seu ciclo.",
+              },
+              {
+                t: "Aulas ao vivo no Zoom",
+                d: "1x por semana, com correções em tempo real e ajustes personalizados.",
+              },
+              {
+                t: "Comunidade no WhatsApp",
+                d: "Espaço seguro para trocas, dúvidas, inspirações e conquistas.",
+              },
+            ].map((f, i) => (
+              <div
+                key={i}
+                className="p-8 rounded-2xl border border-border bg-card hover:bg-secondary/40 transition-colors"
+              >
+                <div className="w-10 h-10 rounded-full bg-accent/15 text-accent flex items-center justify-center mb-5 text-lg">
+                  ✦
+                </div>
+                <h3 className="font-serif text-2xl text-primary mb-3">{f.t}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{f.d}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -443,7 +651,6 @@ function Index() {
             </p>
             <ul className="mt-8 space-y-4 text-foreground/80">
               {[
-                // "Caminho passo-a-passo para o handstand",
                 "Inversões — sirsasana, sarvangasana",
                 "Backbends profundos e mobilidade de quadril",
                 "Drills de força e ativação de core",
@@ -461,6 +668,43 @@ function Index() {
         </div>
       </section>
 
+      {/* SOBRE BRUNA */}
+      <section id="bruna" className="py-20 md:py-32 px-6">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-5 gap-16 items-center">
+          <div className="lg:col-span-2">
+            <img
+              src={aboutBrunaPortraitImg}
+              alt="Bruna Prais"
+              loading="lazy"
+              className="rounded-2xl shadow-elegant w-full"
+            />
+          </div>
+          <div className="lg:col-span-3">
+            <SectionLabel>Sobre mim</SectionLabel>
+            <h2 className="font-serif text-3xl md:text-6xl text-primary leading-[1.05]">
+              Oi, aqui é a <span className="italic text-accent">Bruna Prais</span>.
+            </h2>
+            <div className="mt-8 space-y-5 text-foreground/80 leading-relaxed">
+              <p>
+                Sou professora de yoga, praticante desde 2019, reikiana, viajante do mundo e, antes
+                de tudo, uma mulher que vive a vida real — com dias lindos, fases desafiadoras e
+                muitos recomeços.
+              </p>
+              <p>
+                Comecei no yoga buscando alívio pra dores nas costas, mas encontrei algo muito
+                maior:{" "}
+                <em className="font-serif text-primary">um caminho de volta pra mim mesma</em>.
+              </p>
+              <p>
+                Minha formação foi na Tailândia — uma vivência que transformou não só minha prática,
+                mas meu jeito de viver. Foi com esse espírito que nasceu o Abhyāsa Club: um espaço
+                pra gente voltar.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FEEDBACKS */}
       <section className="py-20 md:py-32 px-6 bg-secondary/40">
         <div className="max-w-7xl mx-auto">
@@ -470,252 +714,37 @@ function Index() {
               Feedbacks dos alunos
             </h2>
           </div>
-          <Carousel
-            opts={{
-              align: "start",
-              loop: false,
-            }}
-            className="mx-auto max-w-6xl px-12 md:px-16"
-          >
-            <CarouselContent>
-              {feedbackImages.map((img, i) => (
-                <CarouselItem
-                  key={img}
-                  className="basis-[82%] sm:basis-[58%] md:basis-[42%] lg:basis-[30%]"
-                >
-                  <div className="overflow-hidden rounded-xl bg-card shadow-soft hover:shadow-elegant transition-all hover:-translate-y-1">
-                    <div className="aspect-[4/5] w-full bg-transparent p-2">
-                      <img
-                        src={img}
-                        alt={`Depoimento ${i + 1}`}
-                        loading="lazy"
-                        className="h-full w-full rounded-lg object-contain"
-                      />
-                    </div>
-                  </div>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious className="left-0 border-border bg-background/90 text-primary hover:bg-background disabled:opacity-30" />
-            <CarouselNext className="right-0 border-border bg-background/90 text-primary hover:bg-background disabled:opacity-30" />
-          </Carousel>
+          <FeedbackCarousel images={feedbackImages} />
         </div>
       </section>
 
-      {/* O QUE VOCÊ ENCONTRA */}
-      <section className="py-20 md:py-32 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-20">
-            <SectionLabel>Na plataforma</SectionLabel>
-            <h2 className="font-serif text-3xl md:text-6xl text-primary text-balance">
-              Um espaço para cultivar presença.
+      {/* DOR NAS COSTAS */}
+      <section id="ebook" className="py-20 md:py-32 px-6 bg-gradient-warm">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+          <div className="lg:order-2 relative">
+            <img
+              src={ebookBackPainImg}
+              alt="Yoga para alívio de dor nas costas"
+              loading="lazy"
+              className="rounded-2xl shadow-elegant w-full h-[600px] object-cover object-[22%_100%]"
+            />
+          </div>
+          <div className="lg:order-1">
+            <SectionLabel>Cuide do seu corpo</SectionLabel>
+            <h2 className="font-serif text-3xl md:text-6xl text-primary leading-[1.05] text-balance">
+              Adeus, <span className="italic text-accent">dor nas costas</span>.
             </h2>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                t: "Yoga para todos os níveis",
-                d: "Aulas gravadas para você fazer no seu tempo, onde estiver.",
-              },
-              {
-                t: "Meditações guiadas",
-                d: "Para os momentos de ansiedade, foco perdido ou quando você só precisa respirar.",
-              },
-              {
-                t: "Yoga Nidra",
-                d: "Relaxamento profundo que acalma o sistema nervoso — mesmo nos dias mais pesados.",
-              },
-              {
-                t: "Flows variados",
-                d: "Práticas temáticas para cada fase da sua rotina ou do seu ciclo.",
-              },
-              {
-                t: "Aulas ao vivo no Zoom",
-                d: "1x por semana, com correções em tempo real e ajustes personalizados.",
-              },
-              {
-                t: "Comunidade no WhatsApp",
-                d: "Espaço seguro para trocas, dúvidas, inspirações e conquistas.",
-              },
-            ].map((f, i) => (
-              <div
-                key={i}
-                className="p-8 rounded-2xl border border-border bg-card hover:bg-secondary/40 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-full bg-accent/15 text-accent flex items-center justify-center mb-5 text-lg">
-                  ✦
-                </div>
-                <h3 className="font-serif text-2xl text-primary mb-3">{f.t}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{f.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="py-20 md:py-32 px-6 bg-secondary/30">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-3xl mb-16 md:mb-20">
-            <SectionLabel>Perguntas frequentes</SectionLabel>
-            <h2 className="font-serif text-3xl md:text-6xl text-primary text-balance">
-              Tira dúvidas antes de dar o próximo passo.
-            </h2>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-10">
-            {faqSections.map((section) => (
-              <div key={section.title} className="rounded-3xl border border-border bg-card p-8 md:p-10">
-                <p className="text-xs uppercase tracking-[0.28em] text-accent mb-6">{section.title}</p>
-                <Accordion type="single" collapsible className="w-full">
-                  {section.items.map((item, index) => (
-                    <AccordionItem key={item.question} value={`${section.title}-${index}`} className="border-border/70">
-                      <AccordionTrigger className="py-5 font-sans text-base md:text-[1.02rem] font-normal leading-snug tracking-tight text-primary hover:no-underline">
-                        {item.question}
-                      </AccordionTrigger>
-                      <AccordionContent className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-                        {item.answer.map((paragraph) =>
-                          item.highlight &&
-                          paragraph === "A única coisa que você precisa trazer é o seu corpo, exatamente como ele é hoje." ? (
-                            <blockquote
-                              key={paragraph}
-                              className="rounded-2xl border border-accent/30 bg-accent/10 px-5 py-4 font-medium text-primary"
-                            >
-                              "{paragraph}"
-                            </blockquote>
-                          ) : (
-                            <p key={paragraph}>{paragraph}</p>
-                          ),
-                        )}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PLANOS */}
-      <section id="planos" className="py-20 md:py-32 px-6 bg-primary">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <SectionLabel>Comece sua jornada</SectionLabel>
-            <h2 className="font-serif text-3xl md:text-6xl text-primary-foreground text-balance">
-              Escolha o plano que cabe em você.
-            </h2>
-            <p className="mt-6 text-primary-foreground/70">
-              Garantia de 7 dias. Se não for pra você, devolvemos 100% — sem perguntas.
+            <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
+              Neste <b>e-book gratuito</b>, você encontrará práticas de yoga que ajudam a liberar
+              tensões, restaurar a mobilidade e criar mais espaço e <b>conforto na coluna</b>.
             </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto items-stretch">
-            <div className="rounded-3xl bg-card p-8 shadow-soft border border-border flex flex-col">
-              <p className="text-sm font-medium tracking-[0.28em] uppercase text-muted-foreground mb-4">
-                Mensal
-              </p>
-              <div className="rounded-2xl bg-secondary/35 px-6 py-5 border border-border/70">
-                <div className="flex items-start gap-2 text-primary">
-                  <span className="mt-2 text-sm font-medium tracking-[0.18em] uppercase">R$</span>
-                  <span className="text-7xl font-semibold leading-none tracking-tight tabular-nums">
-                    89
-                  </span>
-                  <div className="pt-2">
-                    <span className="block text-2xl font-semibold leading-none tabular-nums">
-                      ,00
-                    </span>
-                    <span className="mt-1 block text-xs uppercase tracking-[0.22em] text-muted-foreground">
-                      por mês
-                    </span>
-                  </div>
-                </div>
-                <p className="mt-4 border-t border-border/70 pt-4 text-sm text-muted-foreground">
-                  Renovação automática mensal.
-                </p>
-              </div>
-              <ul className="mt-8 space-y-3 text-sm text-foreground/80 flex-1">
-                {[
-                  "Acesso ilimitado às aulas",
-                  "Novas aulas toda semana",
-                  "Aulas ao vivo no Zoom",
-                  "Comunidade no WhatsApp",
-                ].map((b) => (
-                  <li key={b} className="flex gap-3">
-                    <span className="text-accent">✦</span>
-                    {b}
-                  </li>
-                ))}
-              </ul>
-              <a
-                href={CTA_MENSAL}
-                className="mt-8 inline-flex justify-center px-8 py-4 rounded-full border border-primary/30 text-primary text-xs uppercase tracking-[0.2em] hover:bg-primary hover:text-primary-foreground transition"
+            <div className="mt-10">
+              <CTAButton
+                href="https://docs.google.com/forms/d/e/1FAIpQLSdikM84A0UZ5KWKZ13ABTGND2P9P2B5RjmEpO-rm9XKsjX3xg/viewform"
+                variant="outline"
               >
-                Assinar mensal
-              </a>
-            </div>
-
-            <div className="relative mt-10 md:mt-0 rounded-3xl bg-gradient-warm text-primary px-8 py-10 md:px-9 md:py-14 shadow-elegant flex flex-col md:scale-[1.035] ring-2 ring-accent/70">
-              <span className="absolute -top-5 left-1/2 -translate-x-1/2 w-max min-w-[170px] rounded-[8px] bg-accent-foreground px-8 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-accent shadow-elegant whitespace-nowrap">
-                Melhor escolha
-              </span>
-              <p className="text-sm font-medium tracking-[0.28em] uppercase text-muted-foreground mb-4">
-                Anual
-              </p>
-              <div className="rounded-2xl bg-card/80 px-6 py-5 ring-1 ring-border/70">
-                <p className="mb-2 text-xs uppercase tracking-[0.24em] text-muted-foreground">
-                  12x de
-                </p>
-                <div className="flex items-start gap-2">
-                  <span className="mt-2 text-sm font-medium tracking-[0.18em] uppercase text-accent">
-                    R$
-                  </span>
-                  <span className="text-7xl font-semibold leading-none tracking-tight tabular-nums">
-                    51
-                  </span>
-                  <div className="pt-2">
-                    <span className="block text-2xl font-semibold leading-none tabular-nums">
-                      ,40
-                    </span>
-                    <span className="mt-1 block text-xs uppercase tracking-[0.22em] text-muted-foreground">
-                      por mês
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-4 border-t border-border/70 pt-4 text-sm">
-                  <p>
-                    <span className="block text-xs font-medium tabular-nums text-muted-foreground line-through decoration-primary/60 decoration-1">
-                      R$ 1.068<span className="text-[10px]">,00</span>
-                    </span>
-                    <span className="inline-flex items-baseline gap-2">
-                      <span className="text-xl font-semibold tabular-nums">
-                        R$ 497<span className="text-xs">,00</span>
-                      </span>
-                      <span className="text-sm text-muted-foreground">à vista</span>
-                    </span>
-                  </p>
-                </div>
-              </div>
-              <ul className="mt-8 space-y-3 text-sm text-foreground/80 flex-1">
-                {[
-                  "Acesso ilimitado às aulas",
-                  "Novas aulas toda semana",
-                  "Aulas ao vivo no Zoom",
-                  "Comunidade no WhatsApp",
-                  "Melhor custo-benefício",
-                ].map((b) => (
-                  <li key={b} className="flex gap-3">
-                    <span className="text-accent">✦</span>
-                    {b}
-                  </li>
-                ))}
-              </ul>
-              <a
-                href={CTA_ANUAL}
-                className="mt-8 inline-flex justify-center px-8 py-4 rounded-full text-xs uppercase tracking-[0.2em] bg-primary text-primary-foreground transition hover:bg-ink"
-              >
-                Assinar anual
-              </a>
+                Baixar e-book gratuito
+              </CTAButton>
             </div>
           </div>
         </div>
@@ -772,71 +801,175 @@ function Index() {
         </div>
       </section>
 
-      {/* DOR NAS COSTAS */}
-      <section id="ebook" className="py-20 md:py-32 px-6 bg-gradient-warm">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
-          <div className="lg:order-2 relative">
-            <img
-              src={ebookBackPainImg}
-              alt="Yoga para alívio de dor nas costas"
-              loading="lazy"
-              className="rounded-2xl shadow-elegant w-full h-[600px] object-cover object-[22%_100%]"
-            />
-          </div>
-          <div className="lg:order-1">
-            <SectionLabel>Cuide do seu corpo</SectionLabel>
-            <h2 className="font-serif text-3xl md:text-6xl text-primary leading-[1.05] text-balance">
-              Adeus, <span className="italic text-accent">dor nas costas</span>.
+      {/* PLANOS */}
+      <section id="planos" className="py-20 md:py-32 px-6 bg-primary">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionLabel>Comece sua jornada</SectionLabel>
+            <h2 className="font-serif text-3xl md:text-6xl text-primary-foreground text-balance">
+              Escolha o plano que cabe em você.
             </h2>
-            <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
-              Neste <b>e-book gratuito</b>, você encontrará práticas de yoga que ajudam a liberar
-              tensões, restaurar a mobilidade e criar mais espaço e <b>conforto na coluna</b>.
+            <p className="mt-6 text-primary-foreground/70">
+              Garantia de 7 dias. Se não for pra você, devolvemos 100% — sem perguntas.
             </p>
-            <div className="mt-10">
-              <CTAButton
-                href="https://docs.google.com/forms/d/e/1FAIpQLSdikM84A0UZ5KWKZ13ABTGND2P9P2B5RjmEpO-rm9XKsjX3xg/viewform"
-                variant="outline"
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto items-stretch">
+            <div className="rounded-3xl bg-card p-8 shadow-soft border border-border flex flex-col">
+              <p className="text-sm font-medium tracking-[0.28em] uppercase text-muted-foreground mb-4">
+                Mensal
+              </p>
+              <div className="rounded-2xl bg-secondary/35 px-6 py-5 border border-border/70">
+                <div className="flex items-start gap-2 text-primary">
+                  <span className="mt-2 text-sm font-medium tracking-[0.18em] uppercase">R$</span>
+                  <span className="text-7xl font-semibold leading-none tracking-tight tabular-nums">
+                    89
+                  </span>
+                  <div className="pt-2">
+                    <span className="block text-2xl font-semibold leading-none tabular-nums">
+                      ,00
+                    </span>
+                    <span className="mt-1 block text-xs uppercase tracking-[0.22em] text-muted-foreground">
+                      por mês
+                    </span>
+                  </div>
+                </div>
+                <p className="mt-4 border-t border-border/70 pt-4 text-sm text-muted-foreground">
+                  Renovação automática mensal.
+                </p>
+              </div>
+              <ul className="mt-8 space-y-3 text-sm text-foreground/80 flex-1">
+                {[
+                  { text: "Acesso ilimitado às aulas", bold: false },
+                  { text: "Novas aulas toda semana", bold: false },
+                  { text: "Aulas ao vivo no Zoom — 1x na semana", bold: true },
+                  { text: "Comunidade no WhatsApp", bold: false },
+                ].map((b) => (
+                  <li key={b.text} className="flex gap-3">
+                    <span className="text-accent">✦</span>
+                    <span className={b.bold ? "font-semibold text-primary" : undefined}>
+                      {b.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={CTA_MENSAL}
+                className="mt-8 inline-flex justify-center px-8 py-4 rounded-full border border-primary/30 text-primary text-xs uppercase tracking-[0.2em] hover:bg-primary hover:text-primary-foreground transition"
               >
-                Baixar e-book gratuito
-              </CTAButton>
+                Assinar mensal
+              </a>
+            </div>
+
+            <div className="relative mt-10 md:mt-0 rounded-3xl bg-gradient-warm text-primary px-8 py-10 md:px-9 md:py-14 shadow-elegant flex flex-col md:scale-[1.035] ring-2 ring-accent/70">
+              <span className="absolute -top-5 left-1/2 -translate-x-1/2 w-max min-w-[170px] rounded-[8px] bg-accent-foreground px-8 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-accent shadow-elegant whitespace-nowrap">
+                Melhor escolha
+              </span>
+              <p className="text-sm font-medium tracking-[0.28em] uppercase text-muted-foreground mb-4">
+                Anual
+              </p>
+              <div className="rounded-2xl bg-card/80 px-6 py-5 ring-1 ring-border/70">
+                <p className="mb-2 text-xs uppercase tracking-[0.24em] text-muted-foreground">
+                  12x de
+                </p>
+                <div className="flex items-start gap-2">
+                  <span className="mt-2 text-sm font-medium tracking-[0.18em] uppercase text-accent">
+                    R$
+                  </span>
+                  <span className="text-7xl font-semibold leading-none tracking-tight tabular-nums">
+                    51
+                  </span>
+                  <div className="pt-2">
+                    <span className="block text-2xl font-semibold leading-none tabular-nums">
+                      ,40
+                    </span>
+                    <span className="mt-1 block text-xs uppercase tracking-[0.22em] text-muted-foreground">
+                      por mês
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-4 border-t border-border/70 pt-4 text-sm">
+                  <p>
+                    <span className="block text-xs font-medium tabular-nums text-muted-foreground line-through decoration-primary/60 decoration-1">
+                      R$ 1.068<span className="text-[10px]">,00</span>
+                    </span>
+                    <span className="inline-flex items-baseline gap-2">
+                      <span className="text-xl font-semibold tabular-nums">
+                        R$ 497<span className="text-xs">,00</span>
+                      </span>
+                      <span className="text-sm text-muted-foreground">à vista</span>
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <ul className="mt-8 space-y-3 text-sm text-foreground/80 flex-1">
+                {[
+                  { text: "Acesso ilimitado às aulas", bold: false },
+                  { text: "Novas aulas toda semana", bold: false },
+                  { text: "Aulas ao vivo no Zoom — 1x na semana", bold: true },
+                  { text: "Comunidade no WhatsApp", bold: false },
+                  { text: "Acesso prioritário a novidades", bold: false },
+                  { text: "Melhor custo-benefício", bold: false },
+                ].map((b) => (
+                  <li key={b.text} className="flex gap-3">
+                    <span className="text-accent">✦</span>
+                    <span className={b.bold ? "font-semibold text-primary" : undefined}>
+                      {b.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={CTA_ANUAL}
+                className="mt-8 inline-flex justify-center px-8 py-4 rounded-full text-xs uppercase tracking-[0.2em] bg-primary text-primary-foreground transition hover:bg-ink"
+              >
+                Assinar anual
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SOBRE BRUNA */}
-      <section id="bruna" className="py-20 md:py-32 px-6">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-5 gap-16 items-center">
-          <div className="lg:col-span-2">
-            <img
-              src={aboutBrunaPortraitImg}
-              alt="Bruna Prais"
-              loading="lazy"
-              className="rounded-2xl shadow-elegant w-full"
-            />
-          </div>
-          <div className="lg:col-span-3">
-            <SectionLabel>Sobre mim</SectionLabel>
-            <h2 className="font-serif text-3xl md:text-6xl text-primary leading-[1.05]">
-              Oi, aqui é a <span className="italic text-accent">Bruna Prais</span>.
+      {/* FAQ */}
+      <section className="py-20 md:py-32 px-6 bg-secondary/30">
+        <div className="max-w-6xl mx-auto">
+          <div className="max-w-3xl mb-16 md:mb-20">
+            <SectionLabel>Perguntas frequentes</SectionLabel>
+            <h2 className="font-serif text-3xl md:text-6xl text-primary text-balance">
+              Tira dúvidas antes de dar o próximo passo.
             </h2>
-            <div className="mt-8 space-y-5 text-foreground/80 leading-relaxed">
-              <p>
-                Sou professora de yoga, praticante desde 2019, reikiana, viajante do mundo e, antes
-                de tudo, uma mulher que vive a vida real — com dias lindos, fases desafiadoras e
-                muitos recomeços.
-              </p>
-              <p>
-                Comecei no yoga buscando alívio pra dores nas costas, mas encontrei algo muito
-                maior:{" "}
-                <em className="font-serif text-primary">um caminho de volta pra mim mesma</em>.
-              </p>
-              <p>
-                Minha formação foi na Tailândia — uma vivência que transformou não só minha prática,
-                mas meu jeito de viver. Foi com esse espírito que nasceu o Abhyāsa Club: um espaço
-                pra gente voltar.
-              </p>
-            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-10">
+            {faqSections.map((section) => (
+              <div key={section.title} className="rounded-3xl border border-border bg-card p-8 md:p-10">
+                <p className="text-xs uppercase tracking-[0.28em] text-accent mb-6">{section.title}</p>
+                <Accordion type="single" collapsible className="w-full">
+                  {section.items.map((item, index) => (
+                    <AccordionItem key={item.question} value={`${section.title}-${index}`} className="border-border/70">
+                      <AccordionTrigger className="py-5 font-sans text-base md:text-[1.02rem] font-normal leading-snug tracking-tight text-primary hover:no-underline">
+                        {item.question}
+                      </AccordionTrigger>
+                      <AccordionContent className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+                        {item.answer.map((paragraph) =>
+                          item.highlight &&
+                          paragraph === "A única coisa que você precisa trazer é o seu corpo, exatamente como ele é hoje." ? (
+                            <blockquote
+                              key={paragraph}
+                              className="rounded-2xl border border-accent/30 bg-accent/10 px-5 py-4 font-medium text-primary"
+                            >
+                              "{paragraph}"
+                            </blockquote>
+                          ) : (
+                            <p key={paragraph}>{paragraph}</p>
+                          ),
+                        )}
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </div>
+            ))}
           </div>
         </div>
       </section>
