@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import heroDesktopImg from "@/assets/abhyasa/hero-desktop.png";
 import heroMobileBgImg from "@/assets/abhyasa/hero-mobile-background.png";
 import platformDesktopPreviewImg from "@/assets/abhyasa/platform-desktop-preview.png";
-import platformMobilePreviewImg from "@/assets/abhyasa/platform-mobile-preview.png";
+import platformMobilePreviewVideo from "@/assets/abhyasa/platform-mobile-preview.mp4";
 import levelsBeginnerImg from "@/assets/abhyasa/levels-beginner-card.jpeg";
 import levelsIntermediateImg from "@/assets/abhyasa/levels-intermediate-card.jpeg";
 import levelsAdvancedImg from "@/assets/abhyasa/levels-advanced-card.jpeg";
@@ -467,10 +467,13 @@ function Index() {
             <div className="mx-auto block w-[190px] sm:w-[220px] md:hidden">
               <div className="relative overflow-hidden rounded-[2.6rem] bg-ink p-2 shadow-elegant border-[3px] border-primary/80">
                 <div className="absolute top-3 left-1/2 z-10 h-6 w-28 -translate-x-1/2 rounded-b-2xl bg-ink" />
-                <img
-                  src={platformMobilePreviewImg}
-                  alt="Tela mobile da plataforma Abhyāsa Club"
-                  loading="lazy"
+                <video
+                  src={platformMobilePreviewVideo}
+                  aria-label="Tela mobile da plataforma Abhyāsa Club"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
                   className="block h-auto w-full rounded-[2.1rem]"
                 />
               </div>
@@ -651,7 +654,7 @@ function Index() {
             </p>
             <ul className="mt-8 space-y-4 text-foreground/80">
               {[
-                "Inversões — sirsasana, sarvangasana",
+                "Inversões — sirsasana, sarvangasana, kakasana e outras",
                 "Backbends profundos e mobilidade de quadril",
                 "Drills de força e ativação de core",
               ].map((item, i) => (
