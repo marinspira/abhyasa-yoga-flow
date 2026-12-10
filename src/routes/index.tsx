@@ -47,7 +47,7 @@ export const Route = createFileRoute("/")({
 });
 
 const CTA_ANUAL = "https://pay.kiwify.com.br/IaED2lH";
-const CTA_MENSAL = "https://pay.kiwify.com.br/Kb2C0xd";
+const CTA_MENSAL = "https://pay.kiwify.com.br/Dgmmcfk";
 
 const feedbackImages = Object.entries(
   import.meta.glob("../assets/abhyasa/feedback-*", {
@@ -137,7 +137,7 @@ const faqSections = [
         answer: [
           "Os dois dão acesso completo à plataforma, com aulas gravadas, aulas ao vivo e grupo no WhatsApp.",
           "A diferença está no compromisso e no valor: o plano anual sai por R$ 51,40 por mês, em R$ 497 à vista ou 12x, e representa uma economia de R$ 531 em relação ao mensal. É a melhor opção para quem quer criar uma prática consistente ao longo do tempo.",
-          "O plano mensal, de R$ 89 por mês, é ideal para quem quer experimentar antes de um compromisso maior, com liberdade de cancelar a qualquer momento.",
+          "O plano mensal, de R$ 97 por mês, é ideal para quem quer experimentar antes de um compromisso maior, com liberdade de cancelar a qualquer momento.",
         ],
       },
       {
@@ -361,7 +361,7 @@ function Index() {
             style={{ animationDelay: "0.3s" }}
           >
             {[
-              { value: "+100", label: "Aulas gravadas" },
+              { value: "+150", label: "Aulas gravadas" },
               { value: "1× por semana", label: "Ao vivo no Zoom" },
               { value: "3", label: "Níveis de prática" },
             ].map((stat) => (
@@ -826,7 +826,7 @@ function Index() {
                 <div className="flex items-start gap-2 text-primary">
                   <span className="mt-2 text-sm font-medium tracking-[0.18em] uppercase">R$</span>
                   <span className="text-7xl font-semibold leading-none tracking-tight tabular-nums">
-                    89
+                    97
                   </span>
                   <div className="pt-2">
                     <span className="block text-2xl font-semibold leading-none tabular-nums">
